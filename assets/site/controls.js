@@ -1,0 +1,21 @@
+import {durations,sound} from './config.js'
+import {refreshAudio} from './audio.js'
+import {tracking} from './tracking.js'
+import {settings} from './renderer.js'
+export const gestures=[
+ ['张掌下移','唤醒圣诞树'],['拇指与食指捏合','点亮星星与挂饰'],['单手画圈','缠绕彩色灯带'],['双手向两侧展开','生成礼物盒'],['双手比心','召唤驯鹿'],['撒盐手势','开启飘雪'],['单手张开五指','开启圣诞树旋转']]
+const palm='M7 14l-2-4q0-2 2-1l2 3V5q1-2 2 0v5-7q1-2 2 0v7-6q1-2 2 0v6-4q1-2 2 0v8q0 6-5 6-3 0-5-6z'
+const icons=[palm+' M20 3v7m-2-2 2 2 2-2','M5 15l4-5q2-2 3 0l-2 3 5-7q2-2 3 0l-4 7 4-3q2 0 1 2l-4 7q-6 5-10-4z','M4 9a7 7 0 0 1 13-3m0-4v4h-4 M8 20l-2-6q0-2 2-1l2 2 2-7q1-2 2 0l-1 6 4-1q2 0 1 3l-2 4z','M2 6h6m-4-2L2 6l2 2m18-2h-6m4-2 2 2-2 2 M3 15l3 5h3l2-7q0-2-2 0l-1 2-2-5q-2-1-1 2zm18 0-3 5h-3l-2-7q0-2 2 0l1 2 2-5q2-1 1 2z','M3 14l3-7q2-3 4-1l2 2 2-2q2-2 4 1l3 7-4 5-5-4-5 4z M7 12l5 3 5-3','M3 6l5-2 10 4q3 2 1 3l-6-2 3 3q2 3-1 3l-5-4-3 1-4-2m8 7v1m4 1v1m4-3v1','M5 12V8q0-3 3-2 1-3 4-1 2-2 4 0 4-1 4 3v6l-4 6H9l-4-8z M8 6v4m4-5v5m4-5v5','M6 16l-1-5q0-2 2-2l4 3-2-7q0-2 2-2l3 6 2-4q1-2 3 0l-3 7 3-1q2 0 1 3l-3 5q-6 4-11-3z']
+export function controls(preview){
+ const steps=document.querySelector('#steps');steps.innerHTML=gestures.map(([name,effect],i)=>'<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="'+(i===6?palm:icons[i])+'"/></svg><div><b>'+name+'</b><small>'+effect+(i===5?' · 三指捏合后轻轻松开':'')+'</small></div><em></em></li>').join('')
+ const guide=document.querySelector('#guide')
+ function fold(closed){steps.hidden=closed;guide.setAttribute('aria-expanded',String(!closed));guide.lastElementChild.textContent=closed?'+':'−'}
+ fold(innerWidth<=850);guide.onclick=()=>fold(!steps.hidden)
+ const specs=[
+ ['palmHold','终章张掌确认毫秒',35,300,5],['columns','字符列数',160,360,1],['glyph','字符大小',.65,1.12,.01],['spacing','字符间距',.9,1.4,.01],['brightness','整体亮度',.6,1.7,.01],['contrast','树体对比度',.5,1.65,.01],['bloom','局部辉光',0,1,.01],['width','树冠宽度',.7,1.25,.01],['height','树体高度',.78,1.09,.01],['layers','枝叶层数',5,7,1],['light','主光方向',-2,2,.02],['power','主光强度',.4,1.6,.01],['tint','树体颜色'],['night','背景亮度',.4,2,.01],['forest','远林亮度',.1,1,.01],['floor','地面字符密度',0,1,.01],['ribbon','灯带宽度',.6,2,.01],['stars','星空密度',.1,1,.01],['flake','雪点大小',.5,1.5,.01],['snow','降雪密度',.15,1,.01],['speed','动画速度',.35,2,.01],['green','树体荧光',0,1.6,.02],['high','高光比例',.1,.45,.01],['starPower','星星自发光',.5,1.8,.02],['starBloom','星星辉光',0,1.6,.02],['stripGlow','彩带发光',0,1.8,.02],['turns','螺旋圈数',4,5,.1],['riseSpeed','彩带上升速度',.65,1.5,.05],['snowSpeed','降雪速度',.4,2,.05],['fps','手部目标频率',10,40,1],['smoothing','骨骼平滑',0,.75,.01],['salt','撒雪捏合阈值',.18,.6,.01],['saltHold','撒雪确认毫秒',40,200,10],['saltWindow','撒雪窗口毫秒',350,1200,10],['cooldown','手势冷却毫秒',250,1200,25],['confirm','静态手势确认毫秒',60,200,5],['overlap','前段衔接进度',.55,.96,.01],['bloomRadius','辉光半径',.6,3,.05],['giftLight','礼物亮度',.7,2,.02],['deerLight','驯鹿亮度',.7,2,.02],['effectsVolume','音效音量',0,1,.01],['musicVolume','背景音乐音量',0,1,.01],['voiceVolume','语音音量',0,1,.01]]
+ for(const [key,label] of Object.entries({ring:'能量环',tree:'生长',star:'点星',ornaments:'挂饰',lights:'彩带',gifts:'礼物',deer:'驯鹿',snow:'降雪',reset:'重置'}))specs.push(['duration_'+key,label+'时长（秒）',.15,3,.05])
+ const panel=document.querySelector('#sliders')
+ for(let [key,name,min,max,step] of specs){let config=key.startsWith('duration_')?durations:key in tracking?tracking:key in sound?sound:settings;key=key.replace('duration_','');let label=document.createElement('label'),input=document.createElement('input'),value=document.createElement('span');label.append(name,input,value);panel.append(label);input.type=min===undefined?'color':'range';if(min!==undefined)Object.assign(input,{min,max,step});input.value=config[key];value.textContent=input.value;input.oninput=()=>{config[key]=input.type==='color'?input.value:+input.value;value.textContent=input.value;if(config===sound)refreshAudio()}}
+ ;['初始化','生长','装饰','全景','飘雪'].forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{preview(i);document.querySelector('dialog').close()};document.querySelector('#quick').append(b)})
+ document.querySelector('#toolsBtn').onclick=()=>document.querySelector('dialog').showModal();document.querySelector('#close').onclick=()=>document.querySelector('dialog').close()
+}

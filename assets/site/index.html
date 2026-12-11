@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05101d"><link rel="icon" href="data:,"><title>Merry Christmas</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="world" aria-label="实时三维 ASCII 圣诞森林"></canvas>
+<header><h1>Merry Christmas</h1><p>Create the magic with your hands.</p></header>
+<section id="guidePanel"><button id="guide" aria-expanded="true">手势指南 <span>−</span></button><ol id="steps"></ol></section>
+<aside><button id="camera"><i></i> 开启摄像头</button><button id="beautyBtn" popovertarget="beautyPanel" hidden>美颜</button><button id="preview" hidden>隐藏预览</button><button id="detach" hidden>独立摄像头窗口</button><button id="pin" hidden>置顶摄像头</button><div id="feed" hidden><video autoplay muted playsinline></video><canvas id="bones" width="480" height="360"></canvas></div><div id="tracking">摄像头已关闭</div></aside>
+<footer><div id="status"><small id="counter">01 / 05</small><strong id="stage">数字世界初始化</strong><span id="mode">手动操作</span></div><p id="hint" aria-live="polite"></p><nav><button popovertarget="wishes">定制祝福</button><button id="demo">▷ 自动演示</button><button id="playOptions" popovertarget="playback" aria-label="演示选项">↻</button><button id="audioBtn" popovertarget="audioPanel" aria-label="声音设置">♫</button><button id="manual">手动推进</button><button id="reset">重新开始</button><button id="hide" title="Esc 恢复">隐藏 UI</button><button id="full">全屏展示</button><button id="toolsBtn" title="视觉调试、录制" aria-label="视觉调试与录制">⚙</button></nav></footer>
+<section id="beautyPanel" popover aria-label="自然美颜"><strong>自然美颜</strong><label><input data-beauty="enabled" type="checkbox">开启美颜</label>
+<label>美白<input type="range" min="0" max="100" data-beauty="white"><span></span></label>
+<label>磨皮<input type="range" min="0" max="100" data-beauty="smooth"><span></span></label>
+<label>大眼<input type="range" min="0" max="100" data-beauty="eye"><span></span></label>
+<label>面部补光<input type="range" min="0" max="100" data-beauty="fill"><span></span></label>
+<button id="compare" aria-pressed="false">查看原始画面</button> <button id="beautyReset">恢复默认</button><small id="beautyState">摄像头已关闭</small></section>
+<form id="wishes" popover><strong>定制祝福</strong><label><input type="checkbox" name="visible" checked>显示专属祝福</label>
+<label>祝福对象 <small id="nameCount"></small><input name="name" type="text" autocomplete="off"></label>
+<label>第一行字号 <input name="nameSize" type="range" min="65" max="130" step="1"><small></small></label>
+<label>专属祝福 <small id="wishCount"></small><input name="wish" type="text" autocomplete="off"></label>
+<label>第二行字号 <input name="wishSize" type="range" min="65" max="130" step="1"><small></small></label>
+<small>中文占两格，英文占一格。</small><div><button type="submit">保存祝福</button> <button type="button" id="defaultWish">恢复默认</button></div></form>
+<section id="playback" popover><button id="replay">重新演示</button> <button id="peek">预览最终祝福</button><label><input id="loop" type="checkbox">循环演示</label></section>
+<section id="audioPanel" popover><strong>声音设置</strong> <button id="resumeAudio" hidden>开启声音</button><label><input data-sound="master" type="checkbox" checked>总声音</label><label><input data-sound="effects" type="checkbox" checked>交互音效</label><label><input data-sound="music" type="checkbox" checked>背景音乐</label><label><input data-sound="voice" type="checkbox">中文语音引导</label><label>音量 <input data-sound="volume" type="range" min="0" max="1" step=".01" value=".76"></label></section><dialog><div class="dialogHead"><h2>视觉调试</h2><button id="close">关闭</button></div><section id="quick"></section><pre id="metrics">摄像头未开启</pre><div id="sliders"></div><button id="record">录制纯净画面</button></dialog>
+<output role="status"></output><button id="restore" hidden>恢复界面</button><script type="module" src="app.js"></script></body></html>
